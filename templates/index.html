@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CineTracker{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Hero Section - Discover -->
+    <section id="discover-section" class="hero-section mb-5">
+        <div class="hero-content text-white">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="bi bi-stars"></i> Descubre lo Último
+            </h1>
+            <p class="lead mb-4">Las películas y series más populares de la semana</p>
+
+            <!-- Filter Tabs -->
+            <div class="btn-group mb-4" role="group">
+                <button class="btn btn-light active" onclick="loadTrending('all', this)" data-trending-filter="all">
+                    <i class="bi bi-collection"></i> Todos
+                </button>
+                <button class="btn btn-outline-light" onclick="loadTrending('movie', this)" data-trending-filter="movie">
+                    <i class="bi bi-camera-reels"></i> Películas
+                </button>
+                <button class="btn btn-outline-light" onclick="loadTrending('tv', this)" data-trending-filter="tv">
+                    <i class="bi bi-tv"></i> Series
+                </button>
+            </div>
+        </div>
+
+        <!-- Trending Content -->
+        <div id="trending-container" class="trending-scroll">
+            <div class="row g-4" id="trending-list">
+                <!-- Loading spinner -->
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-light" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Library Sections -->
+    <div class="library-sections">
+        <!-- Pending Section -->
+        <section id="pending-section" class="library-section mb-5">
+            <div class="section-header mb-4">
+                <div>
+                    <h2 class="fw-bold">
+                        <i class="bi bi-clock-history text-warning"></i> Pendientes
+                        <span class="badge bg-warning text-dark ms-2" id="pending-count">0</span>
+                    </h2>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <!-- Filter Buttons -->
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-secondary active" onclick="filterLibrary('pending', 'all', this)">
+                            Todos
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="filterLibrary('pending', 'movie', this)">
+                            Películas
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="filterLibrary('pending', 'tv', this)">
+                            Series
+                        </button>
+                    </div>
+                    <!-- Platform Filter -->
+                    <select class="form-select form-select-sm" id="pending-platform-filter" style="width: auto;" onchange="filterByPlatform('pending', this.value)">
+                        <option value="">Todas las plataformas</option>
+                        <option value="Netflix">Netflix</option>
+                        <option value="Prime Video">Prime Video</option>
+                        <option value="Amazon">Amazon</option>
+                        <option value="Disney+">Disney+</option>
+                        <option value="Apple TV">Apple TV / AppleTV</option>
+                        <option value="Movistar+">Movistar+</option>
+                        <option value="SkyShowtime">SkyShowtime</option>
+                        <option value="Rakuten TV">Rakuten TV</option>
+                        <option value="FILMIN">FILMIN</option>
+                        <option value="fuboTV">fuboTV</option>
+                    </select>
+                    <!-- Sort Dropdown -->
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-sort-down"></i> Ordenar
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="sortLibrary('pending', 'date'); return false;">Fecha añadido</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="sortLibrary('pending', 'title'); return false;">Título</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="sortLibrary('pending', 'year'); return false;">Año</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="sortLibrary('pending', 'rating'); return false;">Calificación</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- Search Bar -->
+            <div class="mb-3">
+                <input type="text" class="form-control" id="pending-search" placeholder="🔍 Buscar en pendientes..." onkeyup="searchLibrary('pending', this.value)">
+            </div>
+            <div class="row g-3" id="pending-list">
+                <!-- Content cards loaded via JS -->
+            </div>
+        </section>
+
+        <!-- Watched Section -->
+        <section id="watched-section" class="library-section mb-5">
+            <div class="section-header mb-4">
+                <div>
+                    <h2 class="fw-bold">
+                        <i class="bi bi-check-circle text-success"></i> Vistas
+                        <span class="badge bg-success ms-2" id="watched-count">0</span>
+                    </h2>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <!-- Filter Buttons -->
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-secondary active" onclick="filterLibrary('watched', 'all', this)">
+                            Todos
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="filterLibrary('watched', 'movie', this)">
+                            Películas
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="filterLibrary('watched', 'tv', this)">
+                            Series
+                        </button>
+                    </div>
+                    <!-- Platform Filter -->
+                    <select class="form-select form-select-sm" id="watched-platform-filter" style="width: auto;" onchange="filterByPlatform('watched', this.value)">
+                        <option value="">Todas las plataformas</option>
+                        <option value="Netflix">Netflix</option>
+                        <option value="Prime Video">Prime Video</option>
+                        <option value="Amazon">Amazon</option>
+                        <option value="Disney+">Disney+</option>
+                        <option value="Apple TV">Apple TV / AppleTV</option>
+                        <option value="Movistar+">Movistar+</option>
+                        <option value="SkyShowtime">SkyShowtime</option>
+                        <option value="Rakuten TV">Rakuten TV</option>
+                        <option value="FILMIN">FILMIN</option>
+                        <option value="fuboTV">fuboTV</option>
+                    </select>
+                    <!-- Sort Dropdown -->
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-sort-down"></i> Ordenar
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="sortLibrary('watched', 'date'); return false;">Fecha añadido</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="sortLibrary('watched', 'title'); return false;">Título</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="sortLibrary('watched', 'year'); return false;">Año</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="sortLibrary('watched', 'rating'); return false;">Calificación</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- Search Bar -->
+            <div class="mb-3">
+                <input type="text" class="form-control" id="watched-search" placeholder="🔍 Buscar en vistas..." onkeyup="searchLibrary('watched', this.value)">
+            </div>
+            <div class="row g-3" id="watched-list">
+                <!-- Content cards loaded via JS -->
+            </div>
+        </section>
+
+        <!-- Recommendations Section -->
+        <section id="recommendations-section" class="library-section mb-5">
+            <div class="section-header mb-4">
+                <div>
+                    <h2 class="fw-bold">
+                        <i class="bi bi-lightbulb text-info"></i> Quizás te guste
+                    </h2>
+                    <p class="text-muted small mb-0">Basado en lo que has visto</p>
+                </div>
+            </div>
+            <div class="row g-3" id="recommendations-list">
+                <!-- Loading spinner -->
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando recomendaciones...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Empty State Template -->
+<template id="empty-state-template">
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-inbox display-1 text-muted opacity-25"></i>
+        <p class="text-muted mt-3">No hay contenido aquí todavía</p>
+        <a href="{{ url_for('search_page') }}" class="btn btn-primary">
+            <i class="bi bi-search"></i> Buscar Contenido
+        </a>
+    </div>
+</template>
+
+<!-- Trending Card Template -->
+<template id="trending-card-template">
+    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+        <div class="trending-card h-100">
+            <a href="#" class="card-image-link" data-detail-link>
+                <div class="card-image-wrapper">
+                    <img src="" class="card-img-top" alt="" data-poster loading="lazy">
+                    <div class="card-overlay">
+                        <div class="rating-badge" data-rating></div>
+                        <div class="type-badge" data-type-badge></div>
+                    </div>
+                </div>
+            </a>
+            <div class="card-body p-2">
+                <h6 class="card-title small mb-1 text-truncate fw-bold" data-title></h6>
+                <p class="card-text text-muted small mb-2" data-year></p>
+                <div class="btn-group btn-group-sm w-100" role="group">
+                    <a href="#" class="btn btn-outline-primary btn-sm" data-detail title="Ver detalle">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <button class="btn btn-success btn-sm" data-add title="Añadir a pendientes">
+                        <i class="bi bi-plus-circle"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- Library Card Template -->
+<template id="content-card-template">
+    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        <div class="card h-100 content-card shadow-sm" data-media-type="">
+            <a href="#" class="card-image-link" data-detail-link>
+                <div class="card-image-wrapper">
+                    <img src="" class="card-img-top" alt="" data-poster loading="lazy">
+                    <div class="card-overlay-mini">
+                        <span class="type-badge-small" data-type-badge></span>
+                    </div>
+                </div>
+            </a>
+            <div class="card-body p-2">
+                <h6 class="card-title small mb-1 text-truncate fw-bold" data-title></h6>
+                <div class="d-flex align-items-center gap-1 mb-2">
+                    <small class="text-muted" data-year></small>
+                </div>
+                <div class="d-flex flex-wrap gap-1 mb-2" data-streaming style="min-height: 18px;">
+                    <!-- Streaming badges -->
+                </div>
+                <div class="btn-group btn-group-sm w-100" role="group">
+                    <a href="#" class="btn btn-outline-primary btn-sm" data-detail title="Ver detalle">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <button class="btn btn-outline-success btn-sm" data-action title="Marcar">
+                        <i class="bi bi-check"></i>
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm" data-delete title="Eliminar">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+    // Check URL parameters to determine which section to show
+    const urlParams = new URLSearchParams(window.location.search);
+    const tab = urlParams.get('tab');
+
+    if (tab === 'pending') {
+        showSection('pending');
+    } else if (tab === 'watched') {
+        showSection('watched');
+    } else {
+        showSection('discover');
+    }
+
+    // Set active nav link
+    document.querySelectorAll('[data-nav]').forEach(link => {
+        link.classList.remove('active');
+        if ((tab === 'pending' && link.dataset.nav === 'pending') ||
+            (tab === 'watched' && link.dataset.nav === 'watched') ||
+            (!tab && link.dataset.nav === 'discover')) {
+            link.classList.add('active');
+        }
+    });
+});
+
+function showSection(section) {
+    // Hide all sections
+    document.getElementById('discover-section').style.display = 'none';
+    document.getElementById('pending-section').style.display = 'none';
+    document.getElementById('watched-section').style.display = 'none';
+    document.getElementById('recommendations-section').style.display = 'none';
+
+    // Show selected section
+    if (section === 'discover') {
+        document.getElementById('discover-section').style.display = 'block';
+        loadTrending('all');
+    } else if (section === 'pending') {
+        document.getElementById('pending-section').style.display = 'block';
+        document.getElementById('recommendations-section').style.display = 'block';
+        loadContent('pending');
+        loadRecommendations();
+    } else if (section === 'watched') {
+        document.getElementById('watched-section').style.display = 'block';
+        document.getElementById('recommendations-section').style.display = 'block';
+        loadContent('watched');
+        loadRecommendations();
+    }
+}
+</script>
+{% endblock %}

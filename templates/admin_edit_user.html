@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Usuario - Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pencil"></i> Editar Usuario: {{ user.username }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" action="{{ url_for('admin_edit_user', user_id=user.id) }}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">
+                                <i class="bi bi-person"></i> Usuario *
+                            </label>
+                            <input type="text" class="form-control" id="username"
+                                   name="username" value="{{ user.username }}" required minlength="3" maxlength="80">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">
+                                <i class="bi bi-envelope"></i> Email *
+                            </label>
+                            <input type="email" class="form-control" id="email"
+                                   name="email" value="{{ user.email }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">
+                                <i class="bi bi-lock"></i> Nueva Contraseña (dejar en blanco para no cambiar)
+                            </label>
+                            <input type="password" class="form-control" id="password"
+                                   name="password" minlength="6">
+                            <small class="form-text text-muted">Solo completar si deseas cambiar la contraseña</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password2" class="form-label">
+                                <i class="bi bi-lock-fill"></i> Confirmar Nueva Contraseña
+                            </label>
+                            <input type="password" class="form-control" id="password2"
+                                   name="password2" minlength="6">
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="is_admin" name="is_admin"
+                                   {% if user.is_admin %}checked{% endif %}>
+                            <label class="form-check-label" for="is_admin">
+                                <i class="bi bi-shield-lock text-warning"></i> Usuario Administrador
+                            </label>
+                        </div>
+
+                        <hr>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Información:</strong>
+                            <ul class="mb-0">
+                                <li>Registrado: {{ user.created_at.strftime('%d/%m/%Y %H:%M') }}</li>
+                                <li>Contenido: {{ user.contents|length }} items</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Guardar Cambios
+                            </button>
+                            <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+╔════════════════════════════════════════════════════════════════════╗
+║        GUÍA RÁPIDA - Script Inicialización Flask + SQLite         ║
+║                         Para Windows                               ║
+╚════════════════════════════════════════════════════════════════════╝
+
+📋 PASOS RÁPIDOS:
+
+1️⃣ Ejecutar el script (elige una opción):
+
+   PowerShell (Recomendado):
+   .\init_flask_project.ps1 nombre_proyecto
+
+   CMD:
+   init_flask_project.bat nombre_proyecto
+
+2️⃣ Entrar al proyecto:
+   cd nombre_proyecto
+
+3️⃣ Activar entorno virtual:
+
+   PowerShell:
+   .\venv\Scripts\Activate.ps1
+
+   CMD:
+   venv\Scripts\activate.bat
+
+4️⃣ Ejecutar la aplicación:
+   python app.py
+
+5️⃣ Abrir navegador:
+   http://localhost:5000
+
+═══════════════════════════════════════════════════════════════════
+
+⚠️ PROBLEMA CON POWERSHELL?
+
+Si aparece error de permisos, ejecuta esto UNA VEZ en PowerShell:
+
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+═══════════════════════════════════════════════════════════════════
+
+📂 ESTRUCTURA CREADA:
+
+nombre_proyecto/
+├── app.py                  ← Aplicación Flask
+├── config.py               ← Configuración
+├── models.py               ← Modelos de BD
+├── requirements.txt        ← Dependencias
+├── .env                    ← Variables de entorno
+├── .gitignore             ← Ignorar archivos
+├── README.md              ← Documentación
+├── templates/             ← HTML
+│   ├── base.html
+│   └── index.html
+├── static/                ← CSS, JS, IMG
+│   ├── css/style.css
+│   ├── js/main.js
+│   └── img/
+├── instance/              ← Base de datos
+└── venv/                  ← Entorno virtual
+
+═══════════════════════════════════════════════════════════════════
+
+🔌 ENDPOINTS API CREADOS:
+
+GET    /api/users          → Listar usuarios
+POST   /api/users          → Crear usuario
+GET    /api/users/<id>     → Ver usuario
+PUT    /api/users/<id>     → Actualizar usuario
+DELETE /api/users/<id>     → Eliminar usuario
+
+═══════════════════════════════════════════════════════════════════
+
+💡 CARACTERÍSTICAS:
+
+✅ Entorno virtual automático
+✅ Base de datos SQLite
+✅ Modelo User de ejemplo
+✅ API REST completa
+✅ Frontend funcional
+✅ Configuración segura con .env
+✅ .gitignore configurado
+
+═══════════════════════════════════════════════════════════════════
+
+📚 MÁS INFORMACIÓN:
+
+Ver README_SCRIPT.md para documentación completa
+
+═══════════════════════════════════════════════════════════════════

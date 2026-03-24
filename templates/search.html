@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar - Mis Películas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-4"><i class="bi bi-search"></i> Buscar Contenido</h2>
+
+        <!-- Search Type Selector -->
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="title-search-tab"
+                        data-bs-toggle="tab" data-bs-target="#title-search" type="button">
+                    <i class="bi bi-film"></i> Por Título
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="person-search-tab"
+                        data-bs-toggle="tab" data-bs-target="#person-search" type="button">
+                    <i class="bi bi-person"></i> Por Actor
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Title Search -->
+            <div class="tab-pane fade show active" id="title-search">
+                <form id="search-title-form" class="mb-4">
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control"
+                               placeholder="Ej: Inception, Breaking Bad..."
+                               id="title-query" required>
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search"></i> Buscar
+                        </button>
+                    </div>
+                    <div class="btn-group" role="group">
+                        <input type="radio" class="btn-check" name="media_type"
+                               id="type-all" value="" checked>
+                        <label class="btn btn-outline-secondary" for="type-all">
+                            <i class="bi bi-collection"></i> Todos
+                        </label>
+
+                        <input type="radio" class="btn-check" name="media_type"
+                               id="type-movie" value="movie">
+                        <label class="btn btn-outline-secondary" for="type-movie">
+                            <i class="bi bi-camera-reels"></i> Películas
+                        </label>
+
+                        <input type="radio" class="btn-check" name="media_type"
+                               id="type-tv" value="tv">
+                        <label class="btn btn-outline-secondary" for="type-tv">
+                            <i class="bi bi-tv"></i> Series
+                        </label>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Person Search -->
+            <div class="tab-pane fade" id="person-search">
+                <form id="search-person-form" class="mb-4">
+                    <div class="input-group">
+                        <input type="text" class="form-control"
+                               placeholder="Ej: Tom Hanks, Meryl Streep..."
+                               id="person-query" required>
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search"></i> Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loading" class="text-center d-none my-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Buscando...</span>
+            </div>
+            <p class="mt-2 text-muted">Buscando...</p>
+        </div>
+
+        <!-- Results -->
+        <div id="results"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Title search form
+    document.getElementById('search-title-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const query = document.getElementById('title-query').value;
+        const mediaType = document.querySelector('input[name="media_type"]:checked').value;
+        searchByTitle(query, mediaType);
+    });
+
+    // Person search form
+    document.getElementById('search-person-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const query = document.getElementById('person-query').value;
+        searchByPerson(query);
+    });
+});
+</script>
+{% endblock %}

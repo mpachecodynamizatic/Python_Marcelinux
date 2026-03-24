@@ -1,0 +1,549 @@
+{% extends "base.html" %}
+
+{% block title %}{{ content.title }} - Mis Películas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Back Button -->
+    <div class="col-12 mb-3">
+        <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+
+    <!-- Poster Column -->
+    <div class="col-md-4 mb-4">
+        {% if content.poster_url %}
+        <img src="{{ content.poster_url }}" class="img-fluid rounded shadow" alt="{{ content.title }}">
+        {% else %}
+        <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded"
+             style="height: 450px;">
+            <i class="bi bi-film display-1"></i>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Info Column -->
+    <div class="col-md-8">
+        <h1 class="mb-3">{{ content.title }}</h1>
+
+        <!-- Badges -->
+        <div class="mb-3">
+            <span class="badge bg-primary">
+                <i class="bi bi-{{ 'camera-reels' if content.media_type == 'movie' else 'tv' }}"></i>
+                {{ 'Película' if content.media_type == 'movie' else 'Serie' }}
+            </span>
+            {% if content.year %}
+            <span class="badge bg-secondary">
+                <i class="bi bi-calendar"></i> {{ content.year }}
+            </span>
+            {% endif %}
+            {% if content.rating %}
+            <span class="badge bg-warning text-dark">
+                <i class="bi bi-star-fill"></i> {{ "%.1f"|format(content.rating) }}
+            </span>
+            {% endif %}
+            {% if content.runtime %}
+            <span class="badge bg-info text-dark">
+                <i class="bi bi-clock"></i> {{ content.runtime }} min
+            </span>
+            {% endif %}
+        </div>
+
+        <!-- Personal Rating -->
+        {% if in_library %}
+        <div class="mb-3 p-3 bg-light rounded">
+            <h6 class="mb-2"><i class="bi bi-star"></i> Tu Calificación</h6>
+            <div class="star-rating" data-content-id="{{ in_library.id }}" data-rating="{{ in_library.personal_rating or 0 }}">
+                <i class="bi bi-star star" data-value="1"></i>
+                <i class="bi bi-star star" data-value="2"></i>
+                <i class="bi bi-star star" data-value="3"></i>
+                <i class="bi bi-star star" data-value="4"></i>
+                <i class="bi bi-star star" data-value="5"></i>
+                <button class="btn btn-sm btn-link text-muted ms-2 clear-rating" title="Quitar calificación">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Genres -->
+        {% if content.genres %}
+        <p class="mb-3">
+            <strong><i class="bi bi-tag"></i> Géneros:</strong> {{ content.genres }}
+        </p>
+        {% endif %}
+
+        <!-- Overview -->
+        {% if content.overview %}
+        <h5><i class="bi bi-file-text"></i> Sinopsis</h5>
+        <p class="mb-4">{{ content.overview }}</p>
+        {% endif %}
+
+        <!-- Cast -->
+        {% if content.cast %}
+        <h5><i class="bi bi-people"></i> Reparto</h5>
+        <p class="mb-4">{{ content.cast }}</p>
+        {% endif %}
+
+        <!-- Directors -->
+        {% if content.directors %}
+        <p class="mb-4">
+            <strong><i class="bi bi-megaphone"></i> Director:</strong> {{ content.directors }}
+        </p>
+        {% endif %}
+
+        <!-- Streaming Sources -->
+        {% if content.streaming_sources and content.streaming_sources|length > 0 %}
+        <h5><i class="bi bi-play-circle"></i> Dónde Ver</h5>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            {% for source in content.streaming_sources %}
+            <span class="badge bg-info text-dark">{{ source.name }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Seasons (only for TV shows in library) -->
+        {% if content.media_type == 'tv' and in_library and content.seasons %}
+        <h5><i class="bi bi-tv"></i> Temporadas</h5>
+        <div id="seasons-container" class="mb-4" data-content-id="{{ in_library.id }}">
+            <!-- Seasons will be loaded via JavaScript -->
+            <div class="text-center py-3">
+                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                    <span class="visually-hidden">Cargando temporadas...</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="mt-4">
+            {% if not in_library %}
+            <button class="btn btn-success btn-lg" id="add-to-library"
+                    data-external-id="{{ content.id }}"
+                    data-media-type="{{ content.media_type }}"
+                    data-title="{{ content.title }}"
+                    data-poster="{{ content.poster_url }}"
+                    data-year="{{ content.year }}"
+                    data-overview="{{ content.overview[:200] if content.overview else '' }}"
+                    data-rating="{{ content.rating }}"
+                    data-genre="{{ content.genres }}">
+                <i class="bi bi-plus-circle"></i> Añadir a Pendientes
+            </button>
+            {% elif in_library.status == 'pending' %}
+            <button class="btn btn-primary btn-lg" id="mark-watched"
+                    data-content-id="{{ in_library.id }}">
+                <i class="bi bi-check-circle"></i> Marcar como Vista
+            </button>
+            <button class="btn btn-outline-danger" id="remove-from-library"
+                    data-content-id="{{ in_library.id }}">
+                <i class="bi bi-trash"></i> Eliminar
+            </button>
+            {% else %}
+            <span class="badge bg-success fs-5 p-3">
+                <i class="bi bi-check-circle-fill"></i> Ya vista
+            </span>
+            <button class="btn btn-outline-danger" id="remove-from-library"
+                    data-content-id="{{ in_library.id }}">
+                <i class="bi bi-trash"></i> Eliminar de biblioteca
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Similar Content Section -->
+<div class="container mt-5">
+    <div class="section-header mb-4">
+        <h3 class="fw-bold">
+            <i class="bi bi-collection-play text-primary"></i> Contenido Similar
+        </h3>
+        <p class="text-muted small mb-0">Te puede interesar</p>
+    </div>
+    <div class="row g-3" id="similar-content-list">
+        <!-- Loading spinner -->
+        <div class="col-12 text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando contenido similar...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Similar Content Card Template -->
+<template id="similar-card-template">
+    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        <div class="card h-100 shadow-sm content-card">
+            <a href="#" class="card-image-link" data-detail-link>
+                <div class="card-image-wrapper">
+                    <img src="" class="card-img-top" alt="" data-poster loading="lazy">
+                    <div class="type-badge" data-type-badge></div>
+                    <div class="rating-badge" data-rating style="display: none;"></div>
+                </div>
+            </a>
+            <div class="card-body p-2">
+                <h6 class="card-title small text-truncate mb-1" data-title></h6>
+                <p class="card-text text-muted small mb-2" data-year></p>
+                <div class="d-grid">
+                    <a href="#" class="btn btn-sm btn-outline-primary" data-detail>
+                        <i class="bi bi-eye"></i> Ver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Star rating functionality
+    const starRating = document.querySelector('.star-rating');
+    if (starRating) {
+        const contentId = parseInt(starRating.dataset.contentId);
+        const currentRating = parseFloat(starRating.dataset.rating) || 0;
+        const stars = starRating.querySelectorAll('.star');
+        const clearBtn = starRating.querySelector('.clear-rating');
+
+        // Initialize stars based on current rating
+        updateStars(currentRating);
+
+        // Hover effect
+        stars.forEach(star => {
+            star.addEventListener('mouseenter', () => {
+                const value = parseInt(star.dataset.value);
+                updateStars(value, true);
+            });
+        });
+
+        starRating.addEventListener('mouseleave', () => {
+            const rating = parseFloat(starRating.dataset.rating) || 0;
+            updateStars(rating);
+        });
+
+        // Click to rate
+        stars.forEach(star => {
+            star.addEventListener('click', async () => {
+                const value = parseInt(star.dataset.value);
+                await updatePersonalRating(contentId, value);
+                starRating.dataset.rating = value;
+                updateStars(value);
+            });
+        });
+
+        // Clear rating
+        if (clearBtn) {
+            clearBtn.addEventListener('click', async () => {
+                await updatePersonalRating(contentId, 0);
+                starRating.dataset.rating = 0;
+                updateStars(0);
+            });
+        }
+
+        function updateStars(rating, isHover = false) {
+            stars.forEach(star => {
+                const value = parseInt(star.dataset.value);
+                if (value <= rating) {
+                    star.classList.remove('bi-star');
+                    star.classList.add('bi-star-fill');
+                    star.style.color = isHover ? '#ffc107' : '#ffd700';
+                } else {
+                    star.classList.remove('bi-star-fill');
+                    star.classList.add('bi-star');
+                    star.style.color = '#ddd';
+                }
+            });
+        }
+
+        async function updatePersonalRating(contentId, rating) {
+            try {
+                const response = await fetch(`/api/content/${contentId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ personal_rating: rating })
+                });
+
+                if (!response.ok) throw new Error('Error al actualizar calificación');
+
+                // Show success message
+                const message = rating === 0 ? 'Calificación eliminada' : `Calificaste con ${rating} estrella${rating > 1 ? 's' : ''}`;
+                showSuccess(message);
+            } catch (error) {
+                showError('No se pudo actualizar la calificación');
+                console.error(error);
+            }
+        }
+    }
+
+    // Seasons management for TV shows
+    const seasonsContainer = document.getElementById('seasons-container');
+    if (seasonsContainer) {
+        const contentId = parseInt(seasonsContainer.dataset.contentId);
+        loadSeasons(contentId);
+    }
+
+    async function loadSeasons(contentId) {
+        try {
+            // Get seasons progress from API
+            const response = await fetch(`/api/content/${contentId}/seasons`);
+            const savedSeasons = await response.json();
+
+            // Get seasons info from page (passed from backend)
+            const seasonsInfo = {{ content.seasons | tojson | safe }};
+
+            if (!seasonsInfo || seasonsInfo.length === 0) {
+                seasonsContainer.innerHTML = '<p class="text-muted">No hay información de temporadas disponible</p>';
+                return;
+            }
+
+            // Initialize seasons if not in database
+            for (const seasonInfo of seasonsInfo) {
+                const exists = savedSeasons.find(s => s.season_number === seasonInfo.season_number);
+                if (!exists) {
+                    await initializeSeason(contentId, seasonInfo.season_number, seasonInfo.episode_count);
+                }
+            }
+
+            // Reload seasons after initialization
+            const reloadResponse = await fetch(`/api/content/${contentId}/seasons`);
+            const seasons = await reloadResponse.json();
+
+            renderSeasons(seasons, contentId);
+
+        } catch (error) {
+            console.error('Error loading seasons:', error);
+            seasonsContainer.innerHTML = '<p class="text-danger">Error al cargar temporadas</p>';
+        }
+    }
+
+    async function initializeSeason(contentId, seasonNumber, totalEpisodes) {
+        try {
+            await fetch(`/api/content/${contentId}/seasons`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    season_number: seasonNumber,
+                    total_episodes: totalEpisodes
+                })
+            });
+        } catch (error) {
+            console.error(`Error initializing season ${seasonNumber}:`, error);
+        }
+    }
+
+    function renderSeasons(seasons, contentId) {
+        seasonsContainer.innerHTML = '';
+
+        seasons.forEach(season => {
+            const seasonCard = document.createElement('div');
+            seasonCard.className = 'card mb-2';
+            seasonCard.innerHTML = `
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">
+                            <i class="bi bi-tv"></i> Temporada ${season.season_number}
+                            ${season.completed ? '<i class="bi bi-check-circle-fill text-success ms-2"></i>' : ''}
+                        </h6>
+                        <span class="badge bg-primary">${season.episodes_watched} / ${season.total_episodes}</span>
+                    </div>
+                    <div class="progress mb-2" style="height: 20px;">
+                        <div class="progress-bar ${season.completed ? 'bg-success' : 'bg-primary'}"
+                             role="progressbar"
+                             style="width: ${season.progress_percentage}%"
+                             aria-valuenow="${season.progress_percentage}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                            ${season.progress_percentage}%
+                        </div>
+                    </div>
+                    <div class="btn-group btn-group-sm w-100" role="group">
+                        <button class="btn btn-outline-primary" onclick="updateSeasonProgress(${contentId}, ${season.season_number}, ${Math.max(0, season.episodes_watched - 1)})">
+                            <i class="bi bi-dash"></i>
+                        </button>
+                        <button class="btn btn-outline-success" onclick="updateSeasonProgress(${contentId}, ${season.season_number}, ${Math.min(season.total_episodes, season.episodes_watched + 1)})">
+                            <i class="bi bi-plus"></i>
+                        </button>
+                        <button class="btn btn-outline-info" onclick="updateSeasonProgress(${contentId}, ${season.season_number}, ${season.total_episodes})">
+                            <i class="bi bi-check-all"></i> Completar
+                        </button>
+                    </div>
+                </div>
+            `;
+            seasonsContainer.appendChild(seasonCard);
+        });
+    }
+
+    window.updateSeasonProgress = async function(contentId, seasonNumber, episodesWatched) {
+        try {
+            const response = await fetch(`/api/content/${contentId}/seasons/${seasonNumber}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ episodes_watched: episodesWatched })
+            });
+
+            if (!response.ok) throw new Error('Error al actualizar');
+
+            await loadSeasons(contentId);
+            showSuccess(`Temporada ${seasonNumber} actualizada`);
+
+        } catch (error) {
+            console.error('Error updating season:', error);
+            showError('No se pudo actualizar la temporada');
+        }
+    };
+
+    // Add to library button
+    const addBtn = document.getElementById('add-to-library');
+    if (addBtn) {
+        addBtn.addEventListener('click', async () => {
+            const data = {
+                external_id: addBtn.dataset.externalId,
+                media_type: addBtn.dataset.mediaType,
+                title: addBtn.dataset.title,
+                poster_url: addBtn.dataset.poster,
+                year: parseInt(addBtn.dataset.year) || null,
+                overview: addBtn.dataset.overview,
+                rating: parseFloat(addBtn.dataset.rating) || null,
+                genre: addBtn.dataset.genre
+            };
+
+            await addToLibrary(data.external_id, data.media_type, data);
+        });
+    }
+
+    // Mark as watched button
+    const markBtn = document.getElementById('mark-watched');
+    if (markBtn) {
+        markBtn.addEventListener('click', async () => {
+            await markAsWatched(parseInt(markBtn.dataset.contentId));
+        });
+    }
+
+    // Remove from library button
+    const removeBtn = document.getElementById('remove-from-library');
+    if (removeBtn) {
+        removeBtn.addEventListener('click', async () => {
+            if (confirm('¿Eliminar de la biblioteca?')) {
+                await deleteContent(parseInt(removeBtn.dataset.contentId));
+            }
+        });
+    }
+
+    // Load similar content
+    loadSimilarContent();
+});
+
+/**
+ * Load and render similar content
+ */
+async function loadSimilarContent() {
+    const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/300x450/6c757d/ffffff?text=Sin+Imagen';
+    const container = document.getElementById('similar-content-list');
+
+    // Get external_id and media_type from page
+    const addBtn = document.getElementById('add-to-library');
+    const markBtn = document.getElementById('mark-watched');
+    const removeBtn = document.getElementById('remove-from-library');
+
+    let externalId, mediaType;
+
+    if (addBtn) {
+        externalId = addBtn.dataset.externalId;
+        mediaType = addBtn.dataset.mediaType;
+    } else if (markBtn) {
+        // Get from URL or data attributes
+        const pathParts = window.location.pathname.split('/');
+        externalId = pathParts[pathParts.length - 2];
+        mediaType = pathParts[pathParts.length - 1];
+    } else if (removeBtn) {
+        const pathParts = window.location.pathname.split('/');
+        externalId = pathParts[pathParts.length - 2];
+        mediaType = pathParts[pathParts.length - 1];
+    }
+
+    if (!externalId || !mediaType) {
+        container.innerHTML = '<div class="col-12 text-center text-muted py-4">No se pudo cargar contenido similar</div>';
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/similar/${externalId}/${mediaType}`);
+
+        if (!response.ok) {
+            throw new Error('Error al cargar contenido similar');
+        }
+
+        const results = await response.json();
+
+        container.innerHTML = '';
+
+        if (!results || results.length === 0) {
+            container.innerHTML = `
+                <div class="col-12 text-center text-muted py-4">
+                    <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                    <p class="mt-2">No se encontró contenido similar</p>
+                </div>
+            `;
+            return;
+        }
+
+        // Render each similar item
+        results.forEach(item => {
+            const template = document.getElementById('similar-card-template');
+            if (!template) return;
+
+            const clone = template.content.cloneNode(true);
+
+            // Fill data
+            const img = clone.querySelector('[data-poster]');
+            img.src = item.poster_url || PLACEHOLDER_IMAGE;
+            img.alt = item.title;
+            img.onerror = function() { this.src = PLACEHOLDER_IMAGE; };
+
+            clone.querySelector('[data-title]').textContent = item.title;
+            clone.querySelector('[data-year]').textContent = item.year || 'N/A';
+
+            // Rating badge
+            const ratingBadge = clone.querySelector('[data-rating]');
+            if (item.rating) {
+                ratingBadge.textContent = `★ ${item.rating.toFixed(1)}`;
+                ratingBadge.style.display = 'block';
+            }
+
+            // Type badge
+            const typeBadge = clone.querySelector('[data-type-badge]');
+            if (item.media_type === 'movie') {
+                typeBadge.innerHTML = '<i class="bi bi-camera-reels"></i>';
+                typeBadge.className = 'type-badge bg-primary';
+            } else if (item.media_type === 'tv') {
+                typeBadge.innerHTML = '<i class="bi bi-tv"></i>';
+                typeBadge.className = 'type-badge bg-info';
+            }
+
+            // Detail link (button)
+            const detailLink = clone.querySelector('[data-detail]');
+            detailLink.href = `/detail/${item.id}/${item.media_type}`;
+
+            // Detail link (image)
+            const imageLink = clone.querySelector('[data-detail-link]');
+            if (imageLink) {
+                imageLink.href = `/detail/${item.id}/${item.media_type}`;
+            }
+
+            container.appendChild(clone);
+        });
+
+    } catch (error) {
+        console.error('Error loading similar content:', error);
+        container.innerHTML = `
+            <div class="col-12 text-center text-danger py-4">
+                <i class="bi bi-exclamation-triangle" style="font-size: 2rem;"></i>
+                <p class="mt-2">Error al cargar contenido similar</p>
+            </div>
+        `;
+    }
+}
+</script>
+{% endblock %}

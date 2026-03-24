@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(chmod:*)",
+      "Bash(ls:*)",
+      "Bash(pip install:*)",
+      "Bash(npx skills add:*)",
+      "Bash(dir:*)",
+      "Bash(.venvScriptspython.exe -m pip install Flask-Login==0.6.3)",
+      "Bash(./venv/Scripts/python.exe -m pip install:*)",
+      "Bash(./venv/Scripts/python.exe:*)"
+    ]
+  }
+}
